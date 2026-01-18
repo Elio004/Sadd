@@ -52,13 +52,18 @@ select {
 .bueno {
     background: #198754;
     border: 3px solid #145c32;
-    font-size: 20px;
 }
-.precio {
+.precio-final {
+    font-size: 20px;
     font-weight: bold;
 }
-.detalle {
+.precio-base {
     font-size: 14px;
+    opacity: 0.85;
+    text-decoration: line-through;
+}
+.detalle {
+    font-size: 13px;
     opacity: 0.9;
 }
 </style>
@@ -84,7 +89,7 @@ const km1 = document.getElementById("km1");
 const km2 = document.getElementById("km2");
 const resultado = document.getElementById("resultado");
 
-// Generar opciones 0–30 km
+// Opciones 0–30 km
 for (let i = 0; i <= 30; i++) {
     km1.innerHTML += `<option value="${i}">${i}</option>`;
     km2.innerHTML += `<option value="${i}">${i}</option>`;
@@ -110,13 +115,15 @@ function calcular() {
     let html = `<div class="total">Total KM: ${totalKm}</div>`;
 
     tarifas.forEach(t => {
-        const precioFinal =
-            (totalKm * t.precio * 0.83) -
+        const base = totalKm * t.precio;
+        const final =
+            (base * 0.83) -
             (totalKm * 1.57);
 
         html += `
         <div class="card ${t.clase}">
-            <div class="precio">${t.nombre}: $${precioFinal.toFixed(2)}</div>
+            <div class="precio-final">${t.nombre}: $${final.toFixed(2)}</div>
+            <div class="precio-base">Antes: $${base.toFixed(2)}</div>
             <div class="detalle">$${t.precio}/km • -17% • -$1.57/km</div>
         </div>
         `;
@@ -125,7 +132,7 @@ function calcular() {
     resultado.innerHTML = html;
 }
 
-// Registrar Service Worker
+// Service Worker
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("service-worker.js");
 }
